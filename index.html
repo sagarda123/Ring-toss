@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Water Ring Toss — Braun Edition</title>
+    <style>
+        :root {
+            --body-bg: #d6d2cb;
+            --case-surface: #f0ede8;
+            --case-edge-light: rgba(255,255,255,0.5);
+            --case-edge-dark: rgba(0,0,0,0.1);
+            --case-shadow: 0 30px 60px rgba(0,0,0,0.25), 0 8px 20px rgba(0,0,0,0.15);
+            --bezel-bg: #5a5856;
+            --screen-top: #e8f4f8;
+            --screen-bot: #c4e4f0;
+            --screen-glow: rgba(64, 168, 204, 0.08);
+            --btn-surface: #d8d5ce;
+            --btn-active: #c8c5be;
+            --btn-highlight: rgba(255,255,255,0.35);
+            --btn-lowlight: rgba(0,0,0,0.1);
+            --dot-fill: #3a3832;
+            --dot-shadow: rgba(0,0,0,0.35);
+            --brand-color: rgba(0,0,0,0.18);
+            --reset-bg: #e0ddd6;
+            --reset-icon: #7a7870;
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-border: rgba(255,255,255,0.5);
+            --panel-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            --panel-heading: #555;
+            --panel-label: #888;
+            --panel-divider: rgba(0,0,0,0.06);
+            --slider-track: #ddd;
+            --slider-thumb: #333;
+            --toggle-track: #ccc;
+            --toggle-knob: #fff;
+            --toggle-active-track: #333;
+            --hook-stroke: #666;
+            --hook-shadow-stroke: rgba(0,0,0,0.12);
+            --bubble-fill: rgba(255,255,255,0.6);
+
+            --radius: 20px;
+            --pad: 14px;
+        }
+
+        [data-theme="dark"] {
+            --body-bg: #141413;
+            --case-surface: #2a2a28;
+            --case-edge-light: rgba(255,255,255,0.06);
+            --case-edge-dark: rgba(0,0,0,0.3);
+            --case-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.35);
+            --bezel-bg: #1a1a18;
+            --screen-top: #162a36;
+            --screen-bot: #0c1e2c;
+            --screen-glow: rgba(40, 120, 160, 0.12);
+            --btn-surface: #3c3c38;
+            --btn-active: #2e2e2a;
+            --btn-highlight: rgba(255,255,255,0.06);
+            --btn-lowlight: rgba(0,0,0,0.25);
+            --dot-fill: #111110;
+            --dot-shadow: rgba(0,0,0,0.5);
+            --brand-color: rgba(255,255,255,0.1);
+            --reset-bg: #363634;
+            --reset-icon: #999;
+            --panel-bg: rgba(30, 30, 28, 0.95);
+            --panel-border: rgba(255,255,255,0.05);
+            --panel-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            --panel-heading: #bbb;
+            --panel-label: #777;
+            --panel-divider: rgba(255,255,255,0.06);
+            --slider-track: #444;
+            --slider-thumb: #ddd;
+            --toggle-track: #444;
+            --toggle-knob: #ddd;
+            --toggle-active-track: #ddd;
+            --hook-stroke: #999;
+            --hook-shadow-stroke: rgba(0,0,0,0.3);
+            --bubble-fill: rgba(255,255,255,0.35);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--body-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color 0.5s ease;
+        }
+
+        /* ── Settings Panel ── */
+        .settings-panel {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            width: 220px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--panel-shadow);
+            border: 1px solid var(--panel-border);
+            z-index: 100;
+            transition: background 0.5s, box-shadow 0.5s, border-color 0.5s;
+        }
+
+        .settings-panel h2 {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: var(--panel-heading);
+            margin: 0 0 20px 0;
+            border-bottom: 1px solid var(--panel-divider);
+            padding-bottom: 10px;
+            font-weight: 600;
+            transition: color 0.5s, border-color 0.5s;
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 9px;
+            color: var(--panel-label);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            transition: color 0.5s;
+        }
+
+        input[type=range] {
+            width: 100%;
+            appearance: none;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            background: var(--slider-track);
+            border-radius: 1px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: var(--slider-thumb);
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 1px solid var(--panel-divider);
+        }
+
+        .theme-toggle-row span {
+            font-size: 9px;
+            color: var(--panel-label);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            transition: color 0.5s;
+        }
+
+        .theme-toggle-row .toggle-icons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle-row .toggle-icons svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--panel-label);
+            transition: fill 0.5s;
+        }
+
+        .theme-toggle {
+            width: 38px;
+            height: 20px;
+            border-radius: 10px;
+            background: var(--toggle-track);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            padding: 0;
+            outline: none;
+            transition: background 0.3s;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--toggle-knob);
+            transition: transform 0.3s ease, background 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .theme-toggle.active {
+            background: var(--toggle-active-track);
+        }
+
+        .theme-toggle.active::after {
+            transform: translateX(18px);
+        }
+
+        [data-theme="dark"] .theme-toggle.active::after {
+            background: #2a2a28;
+        }
+
+        /* ── Device Casing ── */
+        .device {
+            width: 400px;
+            height: 680px;
+            background: var(--case-surface);
+            border-radius: var(--radius);
+            box-shadow:
+                var(--case-shadow),
+                inset 1px 1px 0 var(--case-edge-light),
+                inset -1px -1px 0 var(--case-edge-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--pad);
+            box-sizing: border-box;
+            position: relative;
+            transition: background 0.5s, box-shadow 0.5s;
+        }
+
+        .brand-label {
+            position: absolute;
+            top: 8px;
+            left: var(--pad);
+            font-size: 7px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--brand-color);
+            font-weight: 700;
+            z-index: 2;
+            pointer-events: none;
+            transition: color 0.5s;
+        }
+
+        /* ── Screen ── */
+        .screen-container {
+            width: 100%;
+            height: 470px;
+            margin-top: 8px;
+            position: relative;
+            border-radius: calc(var(--radius) - var(--pad));
+            background: var(--bezel-bg);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+            padding: 2px;
+            box-sizing: border-box;
+            transition: background 0.5s;
+        }
+
+        .screen-glass {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--screen-top) 0%, var(--screen-bot) 100%);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 60px var(--screen-glow);
+            transition: background 0.5s, box-shadow 0.5s;
+        }
+
+        .screen-background-overlay {
+            position: absolute;
+            top: 0;
+            left: -15px;
+            width: 401px;
+            height: 670px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            background-image: url('./assets/pineapple-bg.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        #gameCanvas {
+            box-shadow: inset 0px 2px 10.4px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ── Controls Area — Rams layout ── */
+        .controls {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 4px 0;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Speaker Grille */
+        .speaker-grille {
+            display: grid;
+            grid-template-columns: repeat(11, 7px);
+            grid-template-rows: repeat(9, 7px);
+            gap: 7px;
+            padding: 10px 12px;
+            flex-shrink: 0;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .speaker-grille:hover .speaker-dot {
+            opacity: 0.9;
+        }
+
+        .speaker-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--dot-fill);
+            box-shadow: inset 0 1px 2px var(--dot-shadow);
+            transition: background 0.5s, opacity 0.3s;
+            opacity: 0.75;
+        }
+
+        .speaker-grille.playing .speaker-dot {
+            animation: dotPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .speaker-dot:nth-child(3n+1) { animation-delay: 0s; }
+        .speaker-dot:nth-child(3n+2) { animation-delay: 0.4s; }
+        .speaker-dot:nth-child(3n)   { animation-delay: 0.8s; }
+        .speaker-dot:nth-child(5n)   { animation-delay: 0.2s; }
+        .speaker-dot:nth-child(7n)   { animation-delay: 0.6s; }
+
+        .music-hint {
+            font-size: 7px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--brand-color);
+            text-align: center;
+            margin-top: 2px;
+            pointer-events: none;
+            transition: color 0.5s, opacity 0.3s;
+        }
+
+        .speaker-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Pump Button */
+        .btn-pump {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--btn-surface);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
+            position: relative;
+            outline: none;
+            box-shadow:
+                0 6px 16px rgba(0,0,0,0.15),
+                inset 0 2px 4px var(--btn-highlight),
+                inset 0 -2px 4px var(--btn-lowlight);
+            margin-right: 16px;
+        }
+
+        .btn-pump:active {
+            transform: scale(0.95);
+            background-color: var(--btn-active);
+            box-shadow:
+                0 2px 6px rgba(0,0,0,0.12),
+                inset 0 4px 10px rgba(0,0,0,0.18);
+        }
+
+        .btn-reset {
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--reset-bg);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08), inset 0 1px 0 var(--case-edge-light);
+            transition: all 0.2s;
+        }
+
+        .btn-reset svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--reset-icon);
+            transition: fill 0.5s;
+        }
+
+        .btn-reset:active {
+            transform: scale(0.9);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="settings-panel" role="complementary" aria-label="Game settings">
+        <h2>Physics</h2>
+        <div class="control-group">
+            <label for="density">Fluid Density</label>
+            <input type="range" id="density" min="0.85" max="0.99" step="0.005" value="0.945">
+        </div>
+        <div class="control-group">
+            <label for="radius">Ring Size</label>
+            <input type="range" id="radius" min="8" max="16" step="1" value="11">
+        </div>
+        <div class="control-group">
+            <label for="pressure">Pump Force</label>
+            <input type="range" id="pressure" min="4" max="14" step="0.5" value="7.5">
+        </div>
+        <h2>Music</h2>
+        <div class="control-group">
+            <label for="volume">Volume</label>
+            <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+        </div>
+        <div class="theme-toggle-row">
+            <div class="toggle-icons">
+                <!-- Sun icon -->
+                <svg viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 000-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+                <span>Appearance</span>
+                <!-- Moon icon -->
+                <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" tabindex="0" role="switch" aria-checked="false"></button>
+        </div>
+    </aside>
+
+    <div class="device">
+        <span class="brand-label">Braun</span>
+
+        <div class="screen-container">
+            <div class="screen-glass" id="game-container">
+                <div class="screen-background-overlay"></div>
+                <canvas id="gameCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="speaker-section">
+                <div class="speaker-grille" id="speakerGrille" role="button" aria-label="Toggle music" tabindex="0"></div>
+                <div class="music-hint" id="musicHint">click for music</div>
+            </div>
+            <button class="btn-pump" id="pumpBtn" aria-label="Pump water" tabindex="0"></button>
+            <button class="btn-reset" id="resetBtn" title="Reset rings" aria-label="Reset rings" tabindex="0">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+        </div>
+    </div>
+
+<script>
+/* ─── Config ─── */
+const CONFIG = {
+    gravity: 0.16, buoyancy: 0.08, drag: 0.945,
+    pumpForce: 7.5, pumpSpread: 2.5, ringRadius: 11,
+    hookHeight: 120,
+    colors: ['#FF5252', '#448AFF', '#69F0AE', '#FFD740', '#E040FB']
+};
+
+/* ─── Speaker Dots ─── */
+const grille = document.getElementById('speakerGrille');
+for (let i = 0; i < 99; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'speaker-dot';
+    grille.appendChild(dot);
+}
+
+/* ─── SpongeBob Music (Web Audio) ─── */
+class UkuleleMusic {
+    constructor() {
+        this.ctx = null;
+        this.playing = false;
+        this.loopTimer = null;
+        this.masterGain = null;
+        this.volume = 0.5;
+    }
+
+    init() {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.volume;
+
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = 'lowpass';
+        this.filter.frequency.value = 2000;
+        this.filter.Q.value = 0.7;
+
+        this.masterGain.connect(this.filter);
+        this.filter.connect(this.ctx.destination);
+    }
+
+    playNote(freq, time, dur) {
+        if (!freq) return;
+        const osc = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+
+        const attack = 0.015;
+        const release = dur * 0.35;
+        env.gain.setValueAtTime(0, time);
+        env.gain.linearRampToValueAtTime(0.35, time + attack);
+        env.gain.setValueAtTime(0.35, time + dur - release);
+        env.gain.linearRampToValueAtTime(0, time + dur);
+
+        osc.connect(env);
+        env.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.01);
+    }
+
+    scheduleLoop() {
+        if (!this.playing) return;
+
+        const melody = [
+            [392, .22], [494, .22], [587, .22], [784, .42], [0, .12],
+            [740, .22], [587, .22], [494, .22], [392, .42], [0, .15],
+            [440, .22], [523, .22], [659, .22], [880, .42], [0, .12],
+            [784, .22], [659, .22], [523, .22], [440, .42], [0, .15],
+            [523, .18], [587, .18], [659, .18], [784, .55], [0, .55],
+            [659, .22], [587, .22], [523, .22], [440, .22], [392, .55], [0, .4],
+            [494, .18], [587, .18], [784, .35], [0, .12],
+            [659, .22], [523, .22], [440, .22], [392, .55], [0, .65],
+        ];
+
+        let t = this.ctx.currentTime + 0.05;
+        let total = 0;
+        for (const [freq, dur] of melody) {
+            this.playNote(freq, t, dur);
+            t += dur;
+            total += dur;
+        }
+
+        this.loopTimer = setTimeout(() => this.scheduleLoop(), total * 1000);
+    }
+
+    setVolume(val) {
+        this.volume = val;
+        if (this.masterGain) {
+            this.masterGain.gain.value = val;
+        }
+    }
+
+    toggle() {
+        if (!this.ctx) this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        if (this.playing) {
+            this.playing = false;
+            clearTimeout(this.loopTimer);
+            grille.classList.remove('playing');
+            document.getElementById('musicHint').textContent = 'click for music';
+        } else {
+            this.playing = true;
+            grille.classList.add('playing');
+            document.getElementById('musicHint').textContent = 'playing';
+            this.scheduleLoop();
+        }
+    }
+}
+
+const music = new UkuleleMusic();
+
+grille.addEventListener('click', () => music.toggle());
+grille.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); music.toggle(); }
+});
+
+document.getElementById('volume').addEventListener('input', (e) => {
+    music.setVolume(parseFloat(e.target.value));
+});
+
+/* ─── Theme Toggle ─── */
+const themeBtn = document.getElementById('themeToggle');
+let isDark = false;
+
+const handleThemeToggle = () => {
+    isDark = !isDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeBtn.classList.toggle('active', isDark);
+    themeBtn.setAttribute('aria-checked', isDark);
+};
+
+themeBtn.addEventListener('click', handleThemeToggle);
+themeBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleThemeToggle(); }
+});
+
+/* ─── Game Engine ─── */
+class Game {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.container = document.getElementById('game-container');
+        this.rings = [];
+        this.particles = [];
+        this.hooks = [];
+        this.width = 0;
+        this.height = 0;
+
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        this.pumpBtn = document.getElementById('pumpBtn');
+        this.resetBtn = document.getElementById('resetBtn');
+
+        this.bindEvents();
+        this.initGame();
+        this.animate();
+    }
+
+    get isDark() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    resize() {
+        const rect = this.container.getBoundingClientRect();
+        this.width = rect.width;
+        this.height = rect.height;
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.scale(dpr, dpr);
+        this.initHooks();
+    }
+
+    initHooks() {
+        const hookY = this.height * 0.35;
+        this.hooks = [
+            { x: this.width * 0.33, y: hookY },
+            { x: this.width * 0.67, y: hookY }
+        ];
+    }
+
+    initGame() {
+        this.rings = [];
+        for (let i = 0; i < 14; i++) {
+            this.rings.push({
+                x: Math.random() * (this.width - 60) + 30,
+                y: this.height - 25 - (Math.random() * 60),
+                vx: 0, vy: 0, radius: CONFIG.ringRadius,
+                color: CONFIG.colors[i % CONFIG.colors.length],
+                state: 'free', hookIndex: -1,
+                rotation: Math.random() * Math.PI
+            });
+        }
+    }
+
+    bindEvents() {
+        const pumpAction = (e) => { e.preventDefault(); this.pump(); };
+        this.pumpBtn.addEventListener('mousedown', pumpAction);
+        this.pumpBtn.addEventListener('touchstart', pumpAction);
+
+        this.resetBtn.addEventListener('click', () => {
+            this.rings.forEach(r => {
+                r.state = 'free';
+                r.vx = (Math.random() - 0.5) * 6;
+                r.vy = -Math.random() * 2;
+            });
+        });
+
+        document.getElementById('density').addEventListener('input', (e) => {
+            CONFIG.drag = parseFloat(e.target.value);
+            CONFIG.buoyancy = 0.08 + (0.945 - CONFIG.drag) * 0.5;
+        });
+
+        document.getElementById('radius').addEventListener('input', (e) => {
+            CONFIG.ringRadius = parseInt(e.target.value);
+            this.rings.forEach(r => r.radius = CONFIG.ringRadius);
+        });
+
+        document.getElementById('pressure').addEventListener('input', (e) => {
+            CONFIG.pumpForce = parseFloat(e.target.value);
+        });
+    }
+
+    pump() {
+        const bubbleCount = Math.floor(CONFIG.pumpForce * 3);
+        for (let i = 0; i < bubbleCount; i++) {
+            this.particles.push({
+                x: (this.width / 2) + (Math.random() - 0.5) * 80,
+                y: this.height - 5,
+                vx: (Math.random() - 0.5) * 2,
+                vy: -(Math.random() * (CONFIG.pumpForce / 1.4) + 3),
+                life: 1.0,
+                size: Math.random() * 2.5 + 1
+            });
+        }
+        this.rings.forEach(ring => {
+            if (ring.state === 'free' && ring.y > this.height * 0.5) {
+                const distToCenter = Math.abs(ring.x - this.width / 2);
+                const efficiency = Math.max(0, 1 - (distToCenter / (this.width / 2)));
+                ring.vy -= (CONFIG.pumpForce * efficiency) + (Math.random() * 2);
+                ring.vx += (Math.random() - 0.5) * CONFIG.pumpSpread * 6;
+                ring.rotation += (Math.random() - 0.5);
+            }
+        });
+    }
+
+    update() {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.012;
+            if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        this.rings.forEach(ring => {
+            if (ring.state === 'free') {
+                ring.vy += CONFIG.gravity - CONFIG.buoyancy;
+                ring.vx *= CONFIG.drag;
+                ring.vy *= CONFIG.drag;
+                ring.x += ring.vx;
+                ring.y += ring.vy;
+                ring.rotation += ring.vx * 0.1;
+
+                if (ring.x < ring.radius) { ring.x = ring.radius; ring.vx *= -0.6; }
+                else if (ring.x > this.width - ring.radius) { ring.x = this.width - ring.radius; ring.vx *= -0.6; }
+                if (ring.y > this.height - ring.radius) { ring.y = this.height - ring.radius; ring.vy *= -0.3; }
+                else if (ring.y < ring.radius) { ring.y = ring.radius; ring.vy *= -0.5; }
+
+                this.hooks.forEach((hook, index) => {
+                    const catchRangeX = ring.radius * 0.6;
+                    if (Math.abs(ring.x - hook.x) < catchRangeX &&
+                        ring.y > hook.y && ring.y < hook.y + 20 &&
+                        ring.vy > 0) {
+                        ring.state = 'caught';
+                        ring.hookIndex = index;
+                    }
+                });
+            } else {
+                const hook = this.hooks[ring.hookIndex];
+                const targetBaseY = hook.y + CONFIG.hookHeight - 6;
+                let currentStackY = targetBaseY;
+
+                this.rings.filter(r => r.state === 'caught' && r.hookIndex === ring.hookIndex && r !== ring)
+                    .forEach(other => {
+                        if (other.y > ring.y) currentStackY = Math.min(currentStackY, other.y - 6);
+                    });
+
+                if (ring.y < currentStackY) {
+                    ring.vy += 0.2;
+                    ring.y = Math.min(ring.y + ring.vy, currentStackY);
+                } else {
+                    ring.y = currentStackY;
+                    ring.vy = 0;
+                }
+                ring.x = hook.x + Math.sin(Date.now() / 300) * 0.2;
+                ring.rotation *= 0.9;
+            }
+        });
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        const dark = this.isDark;
+
+        this.ctx.lineCap = 'round';
+        this.hooks.forEach(hook => {
+            this.ctx.lineWidth = 4;
+            this.ctx.strokeStyle = dark ? 'rgba(0,0,0,0.25)' : 'rgba(0,0,0,0.12)';
+            this.ctx.beginPath();
+            this.ctx.moveTo(hook.x + 2, hook.y);
+            this.ctx.lineTo(hook.x + 2, hook.y + CONFIG.hookHeight);
+            this.ctx.stroke();
+
+            this.ctx.lineWidth = 2.5;
+            this.ctx.strokeStyle = dark ? '#999' : '#666';
+            this.ctx.beginPath();
+            this.ctx.moveTo(hook.x, hook.y);
+            this.ctx.lineTo(hook.x, hook.y + CONFIG.hookHeight);
+            this.ctx.stroke();
+
+            this.ctx.beginPath();
+            this.ctx.moveTo(hook.x - 12, hook.y + CONFIG.hookHeight);
+            this.ctx.lineTo(hook.x + 12, hook.y + CONFIG.hookHeight);
+            this.ctx.stroke();
+        });
+
+        this.ctx.fillStyle = dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.6)';
+        this.particles.forEach(p => {
+            this.ctx.globalAlpha = p.life;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+        });
+        this.ctx.globalAlpha = 1.0;
+
+        this.rings.forEach(ring => {
+            this.ctx.save();
+            this.ctx.translate(ring.x, ring.y);
+            this.ctx.rotate(ring.rotation);
+
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, ring.radius, 0, Math.PI * 2);
+            this.ctx.lineWidth = ring.radius / 3.5;
+            this.ctx.strokeStyle = ring.color;
+            this.ctx.globalAlpha = dark ? 0.9 : 1.0;
+            this.ctx.stroke();
+
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, ring.radius, -1.2, -0.2);
+            this.ctx.lineWidth = 2;
+            this.ctx.strokeStyle = dark ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.8)';
+            this.ctx.stroke();
+
+            this.ctx.restore();
+        });
+    }
+
+    animate() {
+        this.update();
+        this.draw();
+        requestAnimationFrame(() => this.animate());
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => new Game());
+</script>
+</body>
+</html>
